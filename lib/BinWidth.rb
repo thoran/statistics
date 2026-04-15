@@ -2,16 +2,20 @@
 # BinWidth
 
 # 20260416
-# 0.0.1
+# 0.0.2
 
 # Description: Calculates an appropriate bin width for histogramming continuous data.
 
 # Changes:
 # -/0:
-# 1. + tuneable_root as the general form
-# 2. ~ square_root rewritten as range * n^(-1/2) form
+# 1. + cube_root
+# 2. + METHODS, DEFAULT_METHOD, DEFAULT_FACTOR
+# 3. + Guard clauses for an unknown method and a non-positive factor
 
 class BinWidth
+  METHODS = [:square_root, :cube_root, :freedman_diaconis, :scott, :tuneable_root].freeze
+  DEFAULT_METHOD = :square_root
+  DEFAULT_FACTOR = 2.0
 
   attr_reader :value
 
@@ -21,8 +25,10 @@ class BinWidth
 
   private
 
-  def initialize(values, method: :square_root, factor: 2.0)
+  def initialize(values, method: DEFAULT_METHOD, factor: DEFAULT_FACTOR)
     raise ArgumentError, 'Values must not be empty' if values.empty?
+    raise ArgumentError, "Unknown method: #{method}" unless METHODS.include?(method)
+    raise ArgumentError, 'Factor must be positive' unless factor > 0
     @values = values.map(&:to_f).sort
     @factor = factor
     @value = send(method)
@@ -34,6 +40,10 @@ class BinWidth
 
   def square_root
     range * @values.size ** (-1.0 / 2)
+  end
+
+  def cube_root
+    range * @values.size ** (-1.0 / 3)
   end
 
   def freedman_diaconis
