@@ -1,5 +1,5 @@
 # TODO
 
-1. A boundaries: option, taking the boundaries themselves, for bins of uneven width.
-2. A keep: option, for each bin to keep what fell into it, and a block, to bin each item by a number derived from it.
+1. A keep: option, for each bin to keep what fell into it, and a block, to bin each item by a number derived from it.
+2. Build a histogram in one pass over a source which can be read only once, where the boundaries are known before any value is seen, as with `bin_width:` and `anchor:` together, or with `boundaries:`, so that it never holds more than its bins.
 3. A key: option, shorthand for the block {|item| item[key]}, so that items which answer [], such as hashes, can be binned by one of their values without a block, as in Statistics::Histogram.new(items, keep: true, key: :price). Given together with a block, it raises an ArgumentError.

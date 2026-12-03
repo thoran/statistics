@@ -1,5 +1,22 @@
 # statistics/CHANGELOG
 
+## 20261204
+
+0.13.0: Allow bins of uneven width; ~ Histogram#initialize: + boundaries:; ~ Histogram: + #excluded
+
+1. ~ Histogram#initialize: + boundaries:, for bins of uneven width. It raises when combined with bin_width:, bin_count:, method:, factor: or anchor:, naming them.
+2. ~ Histogram#initialize: The default of method: is nil, standing for Bin::DEFAULT_METHOD, so that a method given with boundaries: can be told from none.
+3. + Histogram#excluded: How many values fell outside boundaries:.
+4. + Histogram#validate_boundaries: Boundaries number at least two and ascend.
+5. ~ Histogram#allocate: Counts what falls in no bin.
+6. + Histogram#bin_for: Uneven bins are found by a search of the boundaries; a value outside them has no bin.
+7. ~ Histogram#to_s: Where every value was excluded, the bars are empty, rather than dividing by a count of zero.
+8. ~ test/Statistics/Histogram_test.rb: Explicit boundaries and what they exclude are tested.
+9. ~ README.md: + Setting the boundaries section; ~ Querying the histogram: + excluded.
+10. ~ TODO: - boundaries:, being done; + building a histogram in one pass over a source which can be read only once.
+11. ~ lib/Statistics/VERSION.rb: /0.12.0/0.13.0/
+
+
 ## 20261203
 
 0.12.0: Align bin boundaries to an anchor; ~ Histogram#initialize, Bin.boundaries: + anchor:

@@ -150,6 +150,28 @@ width for every anchor, which is not what is asked for by fixing the count.
 Round boundaries want a round width, so `anchor:` is most use with
 `bin_width:`.
 
+#### Setting the boundaries
+
+`boundaries:` takes the boundaries themselves, in ascending order, for bins of
+uneven width:
+
+```ruby
+h = Statistics::Histogram.new([0.5, 1, 1.5, 2, 2.9, 4, 7, 12, 60], boundaries: [1, 2, 3, 5, 10, 20, 50])
+h.bins.map(&:count)  # => [2, 2, 1, 1, 1, 0]
+h.excluded           # => 2
+```
+
+Each bin includes its lower boundary and not its upper, as with even bins, so
+a value below the first boundary, or at or above the last, falls in no bin.
+Such values are left out rather than raising, and `excluded` says how many
+there were; it is always 0 for even bins, which are made to cover every value.
+`Float::INFINITY` as the last boundary leaves the top bin open, and
+`-Float::INFINITY` as the first does the same for the bottom bin.
+
+The boundaries fix the bins entirely, so `boundaries:` cannot be combined with
+`bin_width:`, `bin_count:`, `method:`, `factor:` or `anchor:`, and raises an
+`ArgumentError` naming whichever were given with it.
+
 #### Querying the histogram
 
 ```ruby
@@ -157,6 +179,7 @@ h.bins          # => [#<Bin ...>, #<Bin ...>, ...]
 h.boundaries    # => [1.2, 3.77, 6.34, ...]
 h.bin_count     # => 4
 h.mode          # => #<Bin interval=1.2...3.77 count=3>
+h.excluded      # => 0, or how many values fell outside boundaries:
 
 h.bins.first.interval  # => 1.2...3.77
 h.bins.first.count     # => 3

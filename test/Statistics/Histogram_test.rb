@@ -193,10 +193,77 @@ describe Statistics::Histogram do
     end
   end
 
+  describe 'with boundaries:' do
+    before do
+      @values = [0.5, 1, 1.5, 2, 2.9, 4, 7, 12, 60]
+    end
+
+    it 'makes a bin between each pair of boundaries' do
+      histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50])
+      _(histogram.bins.map(&:interval)).must_equal [1.0...2.0, 2.0...3.0, 3.0...5.0, 5.0...10.0, 10.0...20.0, 20.0...50.0]
+    end
+
+    it 'counts each value in the bin covering it' do
+      histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50])
+      _(histogram.bins.map(&:count)).must_equal [2, 2, 1, 1, 1, 0]
+    end
+
+    it 'counts the values outside the outer boundaries as excluded' do
+      histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50])
+      _(histogram.excluded).must_equal 2
+      _(histogram.bins.map(&:count).sum).must_equal @values.size - 2
+    end
+
+    it 'excludes a value on the last boundary, the bins being half-open' do
+      histogram = Statistics::Histogram.new([1, 2, 3], boundaries: [1, 2, 3])
+      _(histogram.bins.map(&:count)).must_equal [1, 1]
+      _(histogram.excluded).must_equal 1
+    end
+
+    it 'leaves the top bin open with an infinite last boundary' do
+      histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50, Float::INFINITY])
+      _(histogram.bins.last.count).must_equal 1
+      _(histogram.excluded).must_equal 1
+    end
+
+    it 'does not raise where every value is excluded' do
+      histogram = Statistics::Histogram.new([100, 200], boundaries: [1, 2])
+      _(histogram.excluded).must_equal 2
+      _(histogram.to_s).must_be_kind_of String
+    end
+
+    it 'raises when combined with a way of choosing the width or alignment' do
+      [{bin_width: 1.0}, {bin_count: 3}, {method: :scott}, {factor: 3.0}, {anchor: 0}].each do |option|
+        error = _{Statistics::Histogram.new(@values, boundaries: [1, 2], **option)}.must_raise ArgumentError
+        _(error.message).must_include "#{option.keys.first}:"
+      end
+    end
+
+    it 'names every option it is combined with' do
+      error = _{Statistics::Histogram.new(@values, boundaries: [1, 2], bin_width: 1.0, anchor: 0)}.must_raise ArgumentError
+      _(error.message).must_include 'bin_width:, anchor:'
+    end
+
+    it 'raises for fewer than two boundaries' do
+      _{Statistics::Histogram.new(@values, boundaries: [1])}.must_raise ArgumentError
+    end
+
+    it 'raises for boundaries which do not ascend' do
+      _{Statistics::Histogram.new(@values, boundaries: [1, 3, 2])}.must_raise ArgumentError
+      _{Statistics::Histogram.new(@values, boundaries: [1, 2, 2])}.must_raise ArgumentError
+    end
+  end
+
+  describe 'without boundaries:' do
+    it 'excludes nothing' do
+      _(Statistics::Histogram.new([1, 2, 3]).excluded).must_equal 0
+    end
+  end
+
   describe 'once built' do
     it 'keeps nothing which grows with the number of values' do
       histogram = Statistics::Histogram.new((1..1000).to_a, bin_width: 100.0)
-      _(histogram.instance_variables.sort).must_equal [:@bin_width, :@bins, :@boundaries]
+      _(histogram.instance_variables.sort).must_equal [:@bin_width, :@bins, :@boundaries, :@excluded]
     end
   end
 end
