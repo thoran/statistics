@@ -172,6 +172,64 @@ The boundaries fix the bins entirely, so `boundaries:` cannot be combined with
 `bin_width:`, `bin_count:`, `method:`, `factor:` or `anchor:`, and raises an
 `ArgumentError` naming whichever were given with it.
 
+#### Keeping what fell into each bin
+
+A bin keeps only a count, unless `keep: true` is passed, when it also keeps
+what fell into it, in ascending order, so that something can be worked out per
+bin:
+
+```ruby
+h = Statistics::Histogram.new([1, 2, 3, 6, 7, 11], bin_width: 5.0, keep: true)
+h.bins.map(&:items)  # => [[1, 2, 3], [6, 7], [11]]
+```
+
+Without `keep: true`, `items` is `nil`, and once built the histogram keeps only
+its boundaries and a count per bin, however many values went into it. The
+values are wanted in full only while it is being built, to sort them and to
+choose the width.
+
+#### Binning by a number derived from each item
+
+Given a block, the histogram bins each item by the number the block returns,
+as `sort_by` and `group_by` do, and a bin keeps the items themselves rather
+than those numbers. With `keep: true`, the other attributes of the items can
+then be summarised per bin:
+
+```ruby
+Sale = Struct.new(:price, :margin)
+sales = [
+  Sale.new(1.5, 0.1),
+  Sale.new(1.9, 0.3),
+  Sale.new(3.0, 0.2),
+  Sale.new(5.0, 0.4),
+  Sale.new(7.5, 0.6),
+]
+
+h = Statistics::Histogram.new(sales, bin_width: 1.0, anchor: 0, keep: true){|sale| Math.log2(sale.price)}
+h.bins.reject(&:empty?).each do |bin|
+  lower, upper = 2 ** bin.interval.begin, 2 ** bin.interval.end
+  puts format('%g...%g  %d  %.2f', lower, upper, bin.count, Statistics::Mean.of(bin.items.map(&:margin)))
+end
+```
+
+Output:
+
+```
+1...2  2  0.20
+2...4  1  0.20
+4...8  2  0.50
+```
+
+Binning the logarithms with a width of one and an anchor of 0 gives bands which
+double in the original units. The same bands come from `Math.log(sale.price)`
+with `bin_width: Math.log(2)`.
+
+The block and `keep:` are separate, rather than a block implying `keep: true`,
+so that items can be counted by a derived number without being kept. A block,
+rather than a keyword taking a callable, since that is how `Enumerable` is told
+what to sort, group or compare by. The mixin passes the block on:
+`sales.histogram(bin_width: 1.0, anchor: 0, keep: true){|sale| Math.log2(sale.price)}`.
+
 #### Querying the histogram
 
 ```ruby
@@ -185,6 +243,7 @@ h.bins.first.interval  # => 1.2...3.77
 h.bins.first.count     # => 3
 h.bins.first.width     # => 2.57
 h.bins.first.empty?    # => false
+h.bins.first.items     # => nil, or what fell into the bin with keep: true
 ```
 
 ### Percentile

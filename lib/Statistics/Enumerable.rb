@@ -66,8 +66,8 @@ module Statistics
       LinearRegression.new(self, others)
     end
 
-    def histogram(**options)
-      Histogram.new(self, **options)
+    def histogram(**options, &value_for)
+      Histogram.new(self, **options, &value_for)
     end
   end
 end

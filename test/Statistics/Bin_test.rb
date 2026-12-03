@@ -224,5 +224,33 @@ describe Statistics::Bin do
       @bin.increment
       _(@bin.empty?).must_equal false
     end
+
+    it 'counts what is added' do
+      @bin.add(2.0)
+      @bin.add(3.0)
+      _(@bin.count).must_equal 2
+    end
+
+    it 'keeps no items by default' do
+      @bin.add(2.0)
+      _(@bin.items).must_be_nil
+    end
+  end
+
+  describe 'with keep: true' do
+    before do
+      @bin = Statistics::Bin.new(1.0...5.0, keep: true)
+    end
+
+    it 'starts with no items' do
+      _(@bin.items).must_equal []
+    end
+
+    it 'keeps what is added' do
+      @bin.add(:a)
+      @bin.add(:b)
+      _(@bin.items).must_equal [:a, :b]
+      _(@bin.count).must_equal 2
+    end
   end
 end

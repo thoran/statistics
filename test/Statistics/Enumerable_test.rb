@@ -84,6 +84,11 @@ describe Statistics::Enumerable do
     _(@sample.histogram(bin_count: 5).bin_count).must_equal Statistics::Histogram.new(@values, bin_count: 5).bin_count
   end
 
+  it 'forwards the histogram block' do
+    histogram = @sample.histogram(bin_width: 5.0, anchor: 0, keep: true){|v| v * 2}
+    _(histogram.bins.map(&:items)).must_equal [[1, 2], [3, 4], [5, 6, 7], [8, 9], [10]]
+  end
+
   # The mixin lists its methods by hand, which is deliberate, since each line
   # adds a method to ::Enumerable and so wants a human to have typed it. This
   # case is the net under that: an operation module added to the library

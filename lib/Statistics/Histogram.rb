@@ -25,18 +25,29 @@ module Statistics
 
     private
 
-    def initialize(values, boundaries: nil, bin_width: nil, bin_count: nil, method: nil, factor: nil, anchor: nil)
-      values = values.map(&:to_f).sort
-      raise ArgumentError, 'Values must not be empty' if values.empty?
+    def initialize(items, boundaries: nil, bin_width: nil, bin_count: nil, method: nil, factor: nil, anchor: nil, keep: false, &value_for)
+      keyed = keyed(items, value_for: value_for, keep: keep)
+      raise ArgumentError, 'Values must not be empty' if keyed.empty?
       if boundaries
         @boundaries = boundaries.map(&:to_f)
         validate_boundaries({bin_width: bin_width, bin_count: bin_count, method: method, factor: factor, anchor: anchor})
       else
+        values = keep ? keyed.map(&:first) : keyed
         @bin_width = Bin.width(values, bin_width: bin_width, bin_count: bin_count, method: method || Bin::DEFAULT_METHOD, factor: factor)
         @boundaries = Bin.boundaries(values, bin_width: @bin_width, anchor: anchor)
       end
       @excluded = 0
-      @bins = allocate(values)
+      @bins = allocate(keyed, keep: keep)
+    end
+
+    # The values are paired with their items only where the bins keep the items.
+    def keyed(items, value_for:, keep:)
+      value_for ||= ->(item){item}
+      if keep
+        items.map{|item| [value_for.call(item).to_f, item]}.sort_by(&:first)
+      else
+        items.map{|item| value_for.call(item).to_f}.sort
+      end
     end
 
     def validate_boundaries(others)
@@ -46,12 +57,13 @@ module Statistics
       raise ArgumentError, 'Boundaries must ascend' unless @boundaries.each_cons(2).all?{|lower, upper| lower < upper}
     end
 
-    def allocate(values)
-      bins = @boundaries.each_cons(2).map{|lower, upper| Bin.new(lower...upper)}
-      values.each do |value|
+    def allocate(keyed, keep:)
+      bins = @boundaries.each_cons(2).map{|lower, upper| Bin.new(lower...upper, keep: keep)}
+      # A bare value, unpaired, leaves item nil, which a bin that doesn't keep items ignores.
+      keyed.each do |value, item|
         bin = bin_for(value, bins)
         if bin
-          bin.increment
+          bin.add(item)
         else
           @excluded += 1
         end

@@ -117,10 +117,15 @@ module Statistics
       end
     end # class << self
 
-    attr_reader :count, :interval
+    attr_reader :count, :interval, :items
 
     def increment
       @count += 1
+    end
+
+    def add(item)
+      @items << item if @items
+      increment
     end
 
     def width
@@ -133,9 +138,10 @@ module Statistics
 
     private
 
-    def initialize(interval)
+    def initialize(interval, keep: false)
       @interval = interval
       @count = 0
+      @items = keep ? [] : nil
     end
   end
 end

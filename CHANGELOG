@@ -2,6 +2,23 @@
 
 ## 20261204
 
+0.14.0: Allow a bin to keep what fell into it; ~ Histogram#initialize: + keep: and a block; ~ Bin: + #items, #add
+
+1. ~ Histogram#initialize: + keep:, for each bin to keep what fell into it.
+2. ~ Histogram#initialize: Given a block, each item is binned by the number the block returns, and the item is what a bin keeps.
+3. + Histogram#keyed: The values are paired with their items only where the bins keep the items, so that a histogram which only counts is built from the sorted values alone.
+4. ~ Histogram#allocate: Takes the values, paired with their items where these are kept, and adds each to its bin.
+5. ~ Bin#initialize: + keep:
+6. + Bin#items: What fell into the bin, or nil where the bin doesn't keep items.
+7. + Bin#add: Counts the item, and keeps it where the bin keeps items.
+8. ~ Statistics::Enumerable#histogram: Passes a block on.
+9. ~ test/Statistics/Histogram_test.rb: Keeping items, binning by a block, and counting the same whether or not keeping them are tested.
+10. ~ test/Statistics/Bin_test.rb: Bin#add and Bin#items are tested.
+11. ~ test/Statistics/Enumerable_test.rb: The block is tested as passed on.
+12. ~ README.md: + Keeping what fell into each bin, and Binning by a number derived from each item sections; ~ Querying the histogram: + items.
+13. ~ TODO: - keep: and the block, being done.
+14. ~ lib/Statistics/VERSION.rb: /0.13.0/0.14.0/
+
 0.13.0: Allow bins of uneven width; ~ Histogram#initialize: + boundaries:; ~ Histogram: + #excluded
 
 1. ~ Histogram#initialize: + boundaries:, for bins of uneven width. It raises when combined with bin_width:, bin_count:, method:, factor: or anchor:, naming them.

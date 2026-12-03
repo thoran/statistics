@@ -3,6 +3,7 @@
 require 'minitest/autorun'
 
 require_relative '../../lib/Statistics/Histogram'
+require_relative '../../lib/Statistics/Mean'
 
 describe Statistics::Histogram do
   describe 'with default bin width' do
@@ -155,6 +156,74 @@ describe Statistics::Histogram do
     end
   end
 
+  describe 'with keep: true' do
+    before do
+      @values = [1, 2, 3, 6, 7, 11]
+      @histogram = Statistics::Histogram.new(@values, bin_width: 5.0, keep: true)
+    end
+
+    it 'keeps in each bin the values which fell into it' do
+      _(@histogram.bins.map(&:items)).must_equal [[1, 2, 3], [6, 7], [11]]
+    end
+
+    it 'keeps as many items as it counts' do
+      _(@histogram.bins.map{|bin| bin.items.size}).must_equal @histogram.bins.map(&:count)
+    end
+  end
+
+  describe 'without keep:' do
+    it 'keeps no items' do
+      histogram = Statistics::Histogram.new([1, 2, 3], bin_width: 1.0)
+      _(histogram.bins.map(&:items).compact).must_be_empty
+    end
+
+    it 'keeps nothing which grows with the number of values' do
+      histogram = Statistics::Histogram.new((1..1000).to_a, bin_width: 100.0){|v| v}
+      _(histogram.instance_variables.sort).must_equal [:@bin_width, :@bins, :@boundaries, :@excluded]
+    end
+  end
+
+  describe 'with a block' do
+    before do
+      @record = Struct.new(:price, :margin)
+      @records = [
+        @record.new(1.5, 0.1),
+        @record.new(1.9, 0.3),
+        @record.new(3.0, 0.2),
+        @record.new(5.0, 0.4),
+        @record.new(7.5, 0.6),
+      ]
+    end
+
+    it 'bins each item by the number the block gives' do
+      histogram = Statistics::Histogram.new(@records, bin_width: 1.0, anchor: 0, keep: true){|r| Math.log2(r.price)}
+      _(histogram.bins.map{|bin| bin.items.map(&:price)}).must_equal [[1.5, 1.9], [3.0], [5.0, 7.5]]
+    end
+
+    it 'lets a value be averaged per bin' do
+      histogram = Statistics::Histogram.new(@records, bin_width: 1.0, anchor: 0, keep: true){|r| Math.log2(r.price)}
+      means = histogram.bins.map{|bin| Statistics::Mean.of(bin.items.map(&:margin))}
+      _(means.map{|m| m.round(10)}).must_equal [0.2, 0.2, 0.5]
+    end
+
+    it 'counts without keeping' do
+      histogram = Statistics::Histogram.new(@records, bin_width: 1.0, anchor: 0){|r| Math.log2(r.price)}
+      _(histogram.bins.map(&:count)).must_equal [2, 1, 2]
+      _(histogram.bins.first.items).must_be_nil
+    end
+
+    it 'counts the same whether or not it keeps' do
+      values = (1..200).map{|v| (v * 7919 % 211) * 0.37}
+      [{bin_width: 3.0, anchor: 0}, {method: :freedman_diaconis}, {boundaries: [5, 10, 20, 40]}].each do |options|
+        counting = Statistics::Histogram.new(values, **options){|v| v * 2}
+        keeping = Statistics::Histogram.new(values, **options, keep: true){|v| v * 2}
+        _(counting.boundaries).must_equal keeping.boundaries
+        _(counting.bins.map(&:count)).must_equal keeping.bins.map(&:count)
+        _(counting.excluded).must_equal keeping.excluded
+      end
+    end
+  end
+
   describe 'with anchor:' do
     before do
       @values = [1.01, 2.5, 3.9, 4.2, 9.7]
@@ -168,6 +237,13 @@ describe Statistics::Histogram do
     it 'counts every value in the bin covering it' do
       histogram = Statistics::Histogram.new(@values, bin_width: 2.0, anchor: 0)
       _(histogram.bins.map(&:count)).must_equal [1, 2, 1, 0, 1]
+    end
+
+    it 'gives bands which double in the original units when binning logarithms' do
+      prices = [1.2, 1.9, 2.0, 3.3, 4.0, 7.9, 8.0, 15.0]
+      histogram = Statistics::Histogram.new(prices, bin_width: Math.log(2), anchor: 0, keep: true){|price| Math.log(price)}
+      _(histogram.bins.map{|bin| Math.exp(bin.interval.begin).round(10)}).must_equal [1.0, 2.0, 4.0, 8.0]
+      _(histogram.bins.map(&:items)).must_equal [[1.2, 1.9], [2.0, 3.3], [4.0, 7.9], [8.0, 15.0]]
     end
 
     it 'takes its width from bin_count: and aligns that' do
@@ -208,6 +284,11 @@ describe Statistics::Histogram do
       _(histogram.bins.map(&:count)).must_equal [2, 2, 1, 1, 1, 0]
     end
 
+    it 'keeps in each bin the values which fell into it' do
+      histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50], keep: true)
+      _(histogram.bins.map(&:items)).must_equal [[1, 1.5], [2, 2.9], [4], [7], [12], []]
+    end
+
     it 'counts the values outside the outer boundaries as excluded' do
       histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50])
       _(histogram.excluded).must_equal 2
@@ -224,6 +305,14 @@ describe Statistics::Histogram do
       histogram = Statistics::Histogram.new(@values, boundaries: [1, 2, 3, 5, 10, 20, 50, Float::INFINITY])
       _(histogram.bins.last.count).must_equal 1
       _(histogram.excluded).must_equal 1
+    end
+
+    it 'bins what the block gives' do
+      record = Struct.new(:price, :margin)
+      records = [record.new(1.5, 0.1), record.new(2.5, 0.3), record.new(2.8, 0.5), record.new(9.0, 0.2)]
+      histogram = Statistics::Histogram.new(records, boundaries: [1, 2, 3, 10], keep: true){|r| r.price}
+      means = histogram.bins.map{|bin| Statistics::Mean.of(bin.items.map(&:margin))}
+      _(means.map{|m| m.round(10)}).must_equal [0.1, 0.4, 0.2]
     end
 
     it 'does not raise where every value is excluded' do
@@ -257,13 +346,6 @@ describe Statistics::Histogram do
   describe 'without boundaries:' do
     it 'excludes nothing' do
       _(Statistics::Histogram.new([1, 2, 3]).excluded).must_equal 0
-    end
-  end
-
-  describe 'once built' do
-    it 'keeps nothing which grows with the number of values' do
-      histogram = Statistics::Histogram.new((1..1000).to_a, bin_width: 100.0)
-      _(histogram.instance_variables.sort).must_equal [:@bin_width, :@bins, :@boundaries, :@excluded]
     end
   end
 end
