@@ -155,6 +155,44 @@ describe Statistics::Histogram do
     end
   end
 
+  describe 'with anchor:' do
+    before do
+      @values = [1.01, 2.5, 3.9, 4.2, 9.7]
+    end
+
+    it 'puts the boundaries on multiples of bin_width from the anchor' do
+      histogram = Statistics::Histogram.new(@values, bin_width: 2.0, anchor: 0)
+      _(histogram.boundaries).must_equal [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]
+    end
+
+    it 'counts every value in the bin covering it' do
+      histogram = Statistics::Histogram.new(@values, bin_width: 2.0, anchor: 0)
+      _(histogram.bins.map(&:count)).must_equal [1, 2, 1, 0, 1]
+    end
+
+    it 'takes its width from bin_count: and aligns that' do
+      histogram = Statistics::Histogram.new(@values, bin_count: 4, anchor: 0)
+      w = (9.7 - 1.01) / 4
+      _(histogram.bins.first.width).must_be_close_to w
+      _((histogram.boundaries.first / w).round(9) % 1).must_equal 0.0
+      _(histogram.bins.map(&:count).sum).must_equal @values.size
+    end
+
+    it 'works with every bin width method' do
+      values = (1..50).map{|v| v * 1.37}
+      Statistics::Bin::METHODS.each do |method|
+        histogram = Statistics::Histogram.new(values, method: method, anchor: 0)
+        histogram.bins.each do |bin|
+          _(bin.count).must_equal values.count{|value| bin.interval.cover?(value)}
+        end
+      end
+    end
+
+    it 'leaves the boundaries starting at the minimum value without it' do
+      _(Statistics::Histogram.new(@values, bin_width: 2.0).boundaries.first).must_equal 1.01
+    end
+  end
+
   describe 'once built' do
     it 'keeps nothing which grows with the number of values' do
       histogram = Statistics::Histogram.new((1..1000).to_a, bin_width: 100.0)

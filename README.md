@@ -121,6 +121,35 @@ h = Statistics::Histogram.new(values, bin_width: 2.0)
 h = Statistics::Histogram.new(values, bin_count: 5)
 ```
 
+#### Aligning the boundaries
+
+By default the first boundary is the smallest value, so the bins seldom land on
+round numbers. `anchor:` puts every boundary a whole number of bin widths from
+the anchor instead, starting at the first such boundary at or below the
+smallest value:
+
+```ruby
+values = [1.01, 2.5, 3.9, 4.2, 9.7]
+
+Statistics::Histogram.new(values, bin_width: 2.0).boundaries
+# => [1.01, 3.01, 5.01, 7.01, 9.01, 11.01]
+Statistics::Histogram.new(values, bin_width: 2.0, anchor: 0).boundaries
+# => [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]
+```
+
+The anchor need not lie within the values; any number which a boundary should
+fall on will do.
+
+The width is chosen first, by `bin_width:`, `bin_count:` or `method:`, just as
+without an anchor, and the anchor then only decides where the bins sit. So
+`bin_count:` sets the width to the range of the values divided by the count,
+and the aligned bins may number one more than asked for, the shifted grid
+needing a further bin to reach the largest value. Choosing a width which
+covered the values in exactly that many aligned bins would mean a different
+width for every anchor, which is not what is asked for by fixing the count.
+Round boundaries want a round width, so `anchor:` is most use with
+`bin_width:`.
+
 #### Querying the histogram
 
 ```ruby

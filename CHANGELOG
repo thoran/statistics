@@ -2,6 +2,18 @@
 
 ## 20261203
 
+0.12.0: Align bin boundaries to an anchor; ~ Histogram#initialize, Bin.boundaries: + anchor:
+
+1. ~ Histogram#initialize: + anchor:, passed to Bin.boundaries.
+2. ~ Bin.boundaries: + anchor:. Boundaries start at the multiple of the width from the anchor at or below the smallest value, rather than at the smallest value.
+3. + Bin.bottom_boundary
+4. ~ Bin.index_for_value: Clamps to the first bin as well as the last, since an anchored bottom boundary can come out a rounding error above the smallest value, whose index of -1 would otherwise pick the last bin.
+5. ~ test/Statistics/Histogram_test.rb: The anchor, with every width method and with bin_count:, is tested.
+6. ~ test/Statistics/Bin_test.rb: Anchored boundaries and clamping to the first bin are tested.
+7. ~ README.md: + Aligning the boundaries section.
+8. ~ TODO: - the anchor, being done; + a key: option, shorthand for a block which indexes each item.
+9. ~ lib/Statistics/VERSION.rb: /0.11.1/0.12.0/
+
 0.11.1: Allow a histogram to keep no copy of the values; ~ Histogram: - @values, /allocate_values/allocate/
 
 1. ~ Histogram#initialize: - @values. The sorted values are local to construction, rather than kept for the life of the histogram, where nothing read them.

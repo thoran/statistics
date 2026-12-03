@@ -135,6 +135,40 @@ describe Statistics::Bin do
       boundaries = Statistics::Bin.boundaries(values, bin_width: 3.0)
       _(boundaries.last).must_be :>=, 10.0
     end
+
+    describe 'with anchor:' do
+      it 'starts at the multiple of bin_width from the anchor at or below the minimum value' do
+        values = [1.01, 3.5, 9.9]
+        _(Statistics::Bin.boundaries(values, bin_width: 2.0, anchor: 0).first).must_equal 0.0
+      end
+
+      it 'lands every boundary on a multiple of bin_width from the anchor' do
+        values = [1.01, 3.5, 9.9]
+        _(Statistics::Bin.boundaries(values, bin_width: 2.0, anchor: 0)).must_equal [0.0, 2.0, 4.0, 6.0, 8.0, 10.0]
+      end
+
+      it 'starts at the minimum value where that is itself a boundary' do
+        values = [4.0, 5.0, 7.0]
+        _(Statistics::Bin.boundaries(values, bin_width: 2.0, anchor: 0).first).must_equal 4.0
+      end
+
+      it 'accepts an anchor above the values' do
+        values = [1.01, 3.5, 9.9]
+        _(Statistics::Bin.boundaries(values, bin_width: 2.0, anchor: 101).first).must_equal 1.0
+      end
+
+      it 'accepts negative values' do
+        values = [-3.5, -1.0, 2.0]
+        _(Statistics::Bin.boundaries(values, bin_width: 2.0, anchor: 0).first).must_equal(-4.0)
+      end
+
+      it 'aligns a width chosen by a method' do
+        values = (1..100).to_a.map{|v| v + 0.5}
+        w = Statistics::Bin.width(values, method: :sturges)
+        boundaries = Statistics::Bin.boundaries(values, method: :sturges, anchor: 0)
+        _((boundaries.first / w).round(9) % 1).must_equal 0.0
+      end
+    end
   end
 
   describe '.bin_for_value' do
@@ -152,6 +186,14 @@ describe Statistics::Bin do
       end
       bin = Statistics::Bin.bin_for_value(15.0, bins, 5.0, 5.0)
       _(bin.interval).must_equal(10.0...15.0)
+    end
+
+    it 'clamps to the first bin for values below the bottom boundary' do
+      bins = [5.0, 10.0, 15.0].each_cons(2).map do |lower, upper|
+        Statistics::Bin.new(lower...upper)
+      end
+      bin = Statistics::Bin.bin_for_value(4.999, bins, 5.0, 5.0)
+      _(bin.interval).must_equal(5.0...10.0)
     end
   end
 

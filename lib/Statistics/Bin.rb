@@ -35,10 +35,10 @@ module Statistics
         end
       end
 
-      def boundaries(values, bin_width: nil, bin_count: nil, method: :square_root, factor: nil)
+      def boundaries(values, bin_width: nil, bin_count: nil, method: :square_root, factor: nil, anchor: nil)
         validate!(values, method: method, factor: factor)
         w = bin_width || width(values, bin_count: bin_count, method: method, factor: factor)
-        values.first.step(to: values.last + w, by: w).to_a
+        bottom_boundary(values, w, anchor).step(to: values.last + w, by: w).to_a
       end
 
       def bin_for_value(value, bins, bottom_boundary, bin_width)
@@ -52,9 +52,14 @@ module Statistics
         values.last - values.first
       end
 
+      def bottom_boundary(values, bin_width, anchor)
+        return values.first unless anchor
+        anchor + ((values.first - anchor) / bin_width).floor * bin_width
+      end
+
       def index_for_value(value, bin_count, bottom_boundary, bin_width)
         i = ((value - bottom_boundary) / bin_width).floor
-        i >= bin_count ? bin_count - 1 : i
+        i.clamp(0, bin_count - 1)
       end
 
       def square_root_width(values)
