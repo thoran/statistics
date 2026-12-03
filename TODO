@@ -1,0 +1,5 @@
+# TODO
+
+1. An anchor:, which every boundary falls a whole number of bin widths from, so that the bins can land on round numbers.
+2. A boundaries: option, taking the boundaries themselves, for bins of uneven width.
+3. A keep: option, for each bin to keep what fell into it, and a block, to bin each item by a number derived from it.

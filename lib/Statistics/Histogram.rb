@@ -26,17 +26,17 @@ module Statistics
     private
 
     def initialize(values, bin_width: nil, bin_count: nil, method: :square_root, factor: nil)
-      @values = values.map(&:to_f).sort
-      raise ArgumentError, 'Values must not be empty' if @values.empty?
-      @bin_width = Bin.width(@values, bin_width: bin_width, bin_count: bin_count, method: method, factor: factor)
-      @boundaries = Bin.boundaries(@values, bin_width: @bin_width)
-      @bins = allocate_values
+      values = values.map(&:to_f).sort
+      raise ArgumentError, 'Values must not be empty' if values.empty?
+      @bin_width = Bin.width(values, bin_width: bin_width, bin_count: bin_count, method: method, factor: factor)
+      @boundaries = Bin.boundaries(values, bin_width: @bin_width)
+      @bins = allocate(values)
     end
 
-    def allocate_values
+    def allocate(values)
       bins = @boundaries.each_cons(2).map{|lower, upper| Bin.new(lower...upper)}
       bottom_boundary = @boundaries.first
-      @values.each do |value|
+      values.each do |value|
         bin = Bin.bin_for_value(value, bins, bottom_boundary, @bin_width)
         bin.increment
       end

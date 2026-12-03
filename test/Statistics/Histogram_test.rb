@@ -154,4 +154,11 @@ describe Statistics::Histogram do
       _(total).must_equal values.size
     end
   end
+
+  describe 'once built' do
+    it 'keeps nothing which grows with the number of values' do
+      histogram = Statistics::Histogram.new((1..1000).to_a, bin_width: 100.0)
+      _(histogram.instance_variables.sort).must_equal [:@bin_width, :@bins, :@boundaries]
+    end
+  end
 end

@@ -222,11 +222,6 @@ puts lr            # => y = 0.6000x + 2.2000 (r² = 0.6000)
 are fewer than two points, or when the values of x are all identical, which leaves the
 slope undefined.
 
-## Roadmap
-
-- Optional per-bin value storage
-- Aligned/neat bin boundaries
-
 ## Contributing
 
 1. Fork it [https://github.com/thoran/statistics/fork](https://github.com/thoran/statistics/fork)

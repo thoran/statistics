@@ -1,5 +1,17 @@
 # statistics/CHANGELOG
 
+## 20261203
+
+0.11.1: Allow a histogram to keep no copy of the values; ~ Histogram: - @values, /allocate_values/allocate/
+
+1. ~ Histogram#initialize: - @values. The sorted values are local to construction, rather than kept for the life of the histogram, where nothing read them.
+2. /Histogram#allocate_values/Histogram#allocate/: Takes the sorted values, rather than reading them from the histogram.
+3. ~ test/Statistics/Histogram_test.rb: That nothing growing with the number of values is kept is tested.
+4. ~ README.md: - Roadmap section, its items having moved to TODO.
+5. + TODO: An anchor:, a boundaries: option, and a keep: option with a block.
+6. ~ lib/Statistics/VERSION.rb: /0.11.0/0.11.1/
+
+
 ## 20261015
 
 0.11.0: + Median; + Statistics::Enumerable mixin and the statistics-enumerable opt-in
