@@ -224,6 +224,33 @@ describe Statistics::Histogram do
     end
   end
 
+  describe 'with key:' do
+    before do
+      @sales = [
+        {price: 1.5, margin: 0.1},
+        {price: 1.9, margin: 0.3},
+        {price: 3.0, margin: 0.2},
+        {price: 5.0, margin: 0.4},
+      ]
+    end
+
+    it 'bins each item by the value at the key, keeping the items' do
+      histogram = Statistics::Histogram.new(@sales, bin_width: 2.0, anchor: 0, keep: true, key: :price)
+      _(histogram.bins.map{|bin| bin.items.map{|sale| sale[:margin]}}).must_equal [[0.1, 0.3], [0.2], [0.4]]
+    end
+
+    it 'bins as the block reading the key does' do
+      keyed = Statistics::Histogram.new(@sales, bin_count: 3, key: :price)
+      blocked = Statistics::Histogram.new(@sales, bin_count: 3){|sale| sale[:price]}
+      _(keyed.boundaries).must_equal blocked.boundaries
+      _(keyed.bins.map(&:count)).must_equal blocked.bins.map(&:count)
+    end
+
+    it 'raises given a block as well' do
+      _{Statistics::Histogram.new(@sales, key: :price){|sale| sale[:price]}}.must_raise ArgumentError
+    end
+  end
+
   describe 'with anchor:' do
     before do
       @values = [1.01, 2.5, 3.9, 4.2, 9.7]

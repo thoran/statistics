@@ -47,6 +47,29 @@ values.histogram(bin_count: 5)            # => #<Statistics::Histogram ...>
 Each method delegates to the module-function with `self` as the values, so
 `values.mean` and `Statistics::Mean.of(values)` are the same call.
 
+#### Measuring one value of each item
+
+The methods which take one set of values (`mean`, `median`, `variance`,
+`standard_deviation`, `skewness`, `kurtosis`, `percentile`, `q25`, `q75`,
+`iqr` and `histogram`) also take a block, as `sum` and `sort_by` do, saying
+which number to read from each item. `key:` is shorthand for the block
+`{|item| item[key]}`, for items which answer `[]`, such as hashes, arrays and
+Structs:
+
+```ruby
+sales = [{price: 1.5, units: 4}, {price: 1.9, units: 2}, {price: 3.0, units: 7}]
+
+sales.mean(key: :price)                     # => 2.1333333333333333
+sales.variance(key: :units, sample: true)   # => 6.333333333333333
+sales.percentile(75){|sale| sale[:price] * sale[:units]}  # => 13.5
+```
+
+Given both a key and a block, they raise an `ArgumentError`. Each item is read
+in turn, so a collection which can hand over a column more cheaply than item by
+item is quicker asked for the column, then measured. `covariance`,
+`correlation` and `linear_regression` take no key, there being two sets of
+values to read; map the items first.
+
 The patch wants Ruby 3.0 or later, since that is where `include` into a module
 began propagating to the classes which already include it. The mixin itself,
 included directly into a class, has no such requirement.
@@ -230,6 +253,16 @@ so that items can be counted by a derived number without being kept. A block,
 rather than a keyword taking a callable, since that is how `Enumerable` is told
 what to sort, group or compare by. The mixin passes the block on:
 `sales.histogram(bin_width: 1.0, anchor: 0, keep: true){|sale| Math.log2(sale.price)}`.
+
+Where the number is a value of each item, `key:` is shorthand for the block
+`{|item| item[key]}`, for items which answer `[]`, such as hashes, arrays and
+Structs:
+
+```ruby
+h = Statistics::Histogram.new(sales, bin_width: 2.0, anchor: 0, keep: true, key: :price)
+```
+
+Given both `key:` and a block, it raises an `ArgumentError`.
 
 #### Querying the histogram
 
