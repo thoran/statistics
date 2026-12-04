@@ -13,10 +13,12 @@ require_relative './Correlation'
 require_relative './Covariance'
 require_relative './Histogram'
 require_relative './IQR'
+require_relative './Kurtosis'
 require_relative './LinearRegression'
 require_relative './Mean'
 require_relative './Median'
 require_relative './Percentile'
+require_relative './Skewness'
 require_relative './StandardDeviation'
 require_relative './Variance'
 
@@ -36,6 +38,14 @@ module Statistics
 
     def standard_deviation(sample: false)
       StandardDeviation.of(self, sample: sample)
+    end
+
+    def skewness(sample: false)
+      Skewness.of(self, sample: sample)
+    end
+
+    def kurtosis(sample: false)
+      Kurtosis.of(self, sample: sample)
     end
 
     def percentile(p)

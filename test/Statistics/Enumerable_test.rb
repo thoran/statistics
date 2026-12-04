@@ -51,6 +51,22 @@ describe Statistics::Enumerable do
     _(@sample.standard_deviation(sample: true)).must_equal Statistics::StandardDeviation.of(@values, sample: true)
   end
 
+  it 'delegates skewness to Statistics::Skewness' do
+    _(@sample.skewness).must_equal Statistics::Skewness.of(@values)
+  end
+
+  it 'forwards the sample keyword to skewness' do
+    _(@sample.skewness(sample: true)).must_equal Statistics::Skewness.of(@values, sample: true)
+  end
+
+  it 'delegates kurtosis to Statistics::Kurtosis' do
+    _(@sample.kurtosis).must_equal Statistics::Kurtosis.of(@values)
+  end
+
+  it 'forwards the sample keyword to kurtosis' do
+    _(@sample.kurtosis(sample: true)).must_equal Statistics::Kurtosis.of(@values, sample: true)
+  end
+
   it 'delegates percentile, q25, q75 and iqr' do
     _(@sample.percentile(75)).must_equal Statistics::Percentile.of(@values, 75)
     _(@sample.q25).must_equal Statistics::Percentile.q25(@values)

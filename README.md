@@ -24,8 +24,9 @@ opt-in file grafts the same operations onto `Enumerable` as methods:
 ```ruby
 require 'statistics'             # the library: Statistics::Mean.of(values), nothing patched
 require 'statistics-enumerable'  # opt in: Enumerable acquires mean, median, variance,
-                                 # standard_deviation, percentile, q25, q75, iqr,
-                                 # covariance, correlation, linear_regression, histogram
+                                 # standard_deviation, skewness, kurtosis, percentile,
+                                 # q25, q75, iqr, covariance, correlation,
+                                 # linear_regression, histogram
 ```
 
 The second requires the first itself, so it is a complete line and wants no
@@ -288,6 +289,41 @@ Statistics::Variance.of(values, sample: true)  # => sample (Bessel's correction)
 Statistics::StandardDeviation.of(values)                # => population (default)
 Statistics::StandardDeviation.of(values, sample: true)  # => sample (Bessel's correction)
 ```
+
+### Skewness
+
+How lopsided the values are about their mean: 0 where they are symmetric,
+positive where the longer tail is to the right, negative where it is to the
+left.
+
+```ruby
+Statistics::Skewness.of([1, 2, 3, 4, 10])                # => 1.1384199576606167, population (default)
+Statistics::Skewness.of([1, 2, 3, 4, 10], sample: true)  # => 1.6970562748477143, sample (G1)
+```
+
+The population skewness is m3 / m2^1.5, from the second and third central
+moments. `sample: true` gives the bias-corrected sample skewness G1, as
+spreadsheets' `SKEW` does, and wants at least three values.
+
+### Kurtosis
+
+How the values are spread between the peak and the tails, as excess kurtosis,
+so that a normal distribution gives 0: negative where the peak is flatter and
+the tails lighter than the normal's, positive where the peak is sharper and the
+tails heavier.
+
+```ruby
+Statistics::Kurtosis.of(values)                # => -1.2242424242424244, population (default)
+Statistics::Kurtosis.of(values, sample: true)  # => -1.2000000000000004, sample (G2)
+```
+
+The population excess kurtosis is m4 / m2^2 - 3, from the second and fourth
+central moments. `sample: true` gives the bias-corrected sample excess kurtosis
+G2, as spreadsheets' `KURT` does, and wants at least four values. A uniform
+spread, such as the values 1 to 10 above, tends to -1.2 as it grows.
+
+Both raise an `ArgumentError` where the values are constant, there being no
+spread for the moments to be measured against.
 
 ### Interquartile Range
 

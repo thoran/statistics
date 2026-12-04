@@ -2,6 +2,21 @@
 
 ## 20261204
 
+0.15.0: + Skewness, Kurtosis
+
+1. + lib/Statistics/Skewness.rb: Skewness.of, m3 / m2 ** 1.5, or with sample: true the bias-corrected G1.
+2. + lib/Statistics/Kurtosis.rb: Kurtosis.of, the excess kurtosis m4 / m2 ** 2 - 3, so that a normal distribution gives 0, or with sample: true the bias-corrected G2.
+3. Each raises an ArgumentError for constant values, and for a sample too small for its correction: fewer than three values for G1, fewer than four for G2.
+4. ~ lib/statistics.rb: + require_relative for Skewness and Kurtosis.
+5. ~ Statistics::Enumerable: + #skewness, #kurtosis
+6. ~ lib/statistics-enumerable.rb: + skewness and kurtosis in the comment's list of methods.
+7. + test/Statistics/Skewness_test.rb
+8. + test/Statistics/Kurtosis_test.rb
+9. ~ test/Statistics/Enumerable_test.rb: Skewness and kurtosis are tested as delegated, with the sample keyword forwarded.
+10. ~ statistics.rb.gemspec: + Skewness and Kurtosis in the description.
+11. ~ README.md: + Skewness and Kurtosis sections; ~ Two surfaces: + skewness and kurtosis.
+12. ~ lib/Statistics/VERSION.rb: /0.14.0/0.15.0/
+
 0.14.0: Allow a bin to keep what fell into it; ~ Histogram#initialize: + keep: and a block; ~ Bin: + #items, #add
 
 1. ~ Histogram#initialize: + keep:, for each bin to keep what fell into it.
