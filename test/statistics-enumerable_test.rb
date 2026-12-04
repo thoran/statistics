@@ -36,4 +36,9 @@ describe 'statistics-enumerable' do
     expected = Statistics::Histogram.new((1..10).to_a, bin_count: 5).bin_count.to_s
     _(output_of('print (1..10).histogram(bin_count: 5).bin_count')).must_equal expected
   end
+
+  it 'lets an Array of hashes be measured by a key' do
+    expected = Statistics::Mean.of([1, 2, 6]).to_s
+    _(output_of('print [{price: 1}, {price: 2}, {price: 6}].mean(key: :price)')).must_equal expected
+  end
 end

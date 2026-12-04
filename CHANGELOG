@@ -2,6 +2,20 @@
 
 ## 20261204
 
+0.16.0: Measure one value of each item; ~ Statistics::Enumerable: + a block and key:; ~ Histogram#initialize: + key:
+
+1. + lib/Statistics/Key.rb: Key.value_for, the block, or for key: the block {|item| item[key]}, raising an ArgumentError given both; Key.values, the items read by it, or the items themselves given neither.
+2. ~ Statistics::Enumerable#mean, #median, #variance, #standard_deviation, #skewness, #kurtosis, #percentile, #q25, #q75, #iqr: + a block and key:, saying which number to read from each item.
+3. ~ Histogram#initialize: + key:, shorthand for the block.
+4. ~ lib/statistics.rb: + require_relative for Key.
+5. + test/Statistics/Key_test.rb
+6. ~ test/Statistics/Enumerable_test.rb: Each method taking one set of values is tested with a key and with a block, alongside sample:, and as raising given both.
+7. ~ test/Statistics/Histogram_test.rb: key: is tested as binning as the block does, keeping the items, and as raising given a block too.
+8. ~ test/statistics-enumerable_test.rb: An Array of hashes is tested as measured by a key.
+9. ~ README.md: + Measuring one value of each item section; ~ Binning by a number derived from each item: + key:.
+10. ~ TODO: - key: on Histogram, being done.
+11. ~ lib/Statistics/VERSION.rb: /0.15.0/0.16.0/
+
 0.15.0: + Skewness, Kurtosis
 
 1. + lib/Statistics/Skewness.rb: Skewness.of, m3 / m2 ** 1.5, or with sample: true the bias-corrected G1.

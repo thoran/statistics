@@ -2,6 +2,7 @@
 # Statistics::Histogram
 
 require_relative './Bin'
+require_relative './Key'
 
 module Statistics
   class Histogram
@@ -25,8 +26,8 @@ module Statistics
 
     private
 
-    def initialize(items, boundaries: nil, bin_width: nil, bin_count: nil, method: nil, factor: nil, anchor: nil, keep: false, &value_for)
-      keyed = keyed(items, value_for: value_for, keep: keep)
+    def initialize(items, boundaries: nil, bin_width: nil, bin_count: nil, method: nil, factor: nil, anchor: nil, keep: false, key: nil, &value_for)
+      keyed = keyed(items, value_for: Key.value_for(key, &value_for), keep: keep)
       raise ArgumentError, 'Values must not be empty' if keyed.empty?
       if boundaries
         @boundaries = boundaries.map(&:to_f)

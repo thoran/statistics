@@ -105,6 +105,45 @@ describe Statistics::Enumerable do
     _(histogram.bins.map(&:items)).must_equal [[1, 2], [3, 4], [5, 6, 7], [8, 9], [10]]
   end
 
+  describe 'given a key or a block' do
+    before do
+      @items = @sample.class.new(@values.map{|v| {value: v}})
+    end
+
+    it 'measures the value at the key in each item' do
+      _(@items.mean(key: :value)).must_equal Statistics::Mean.of(@values)
+      _(@items.median(key: :value)).must_equal Statistics::Median.of(@values)
+      _(@items.variance(key: :value)).must_equal Statistics::Variance.of(@values)
+      _(@items.standard_deviation(key: :value)).must_equal Statistics::StandardDeviation.of(@values)
+      _(@items.skewness(key: :value)).must_equal Statistics::Skewness.of(@values)
+      _(@items.kurtosis(key: :value)).must_equal Statistics::Kurtosis.of(@values)
+      _(@items.percentile(75, key: :value)).must_equal Statistics::Percentile.of(@values, 75)
+      _(@items.q25(key: :value)).must_equal Statistics::Percentile.q25(@values)
+      _(@items.q75(key: :value)).must_equal Statistics::Percentile.q75(@values)
+      _(@items.iqr(key: :value)).must_equal Statistics::IQR.of(@values)
+    end
+
+    it 'measures what the block gives for each item' do
+      _(@items.mean{|item| item[:value]}).must_equal Statistics::Mean.of(@values)
+      _(@items.kurtosis{|item| item[:value]}).must_equal Statistics::Kurtosis.of(@values)
+      _(@items.percentile(75){|item| item[:value]}).must_equal Statistics::Percentile.of(@values, 75)
+    end
+
+    it 'forwards the sample keyword alongside the key' do
+      _(@items.variance(sample: true, key: :value)).must_equal Statistics::Variance.of(@values, sample: true)
+      _(@items.skewness(sample: true, key: :value)).must_equal Statistics::Skewness.of(@values, sample: true)
+    end
+
+    it 'forwards the key to histogram' do
+      histogram = @items.histogram(bin_width: 5.0, anchor: 0, keep: true, key: :value)
+      _(histogram.bins.map{|bin| bin.items.map{|item| item[:value]}}).must_equal [[1, 2, 3, 4], [5, 6, 7, 8, 9], [10]]
+    end
+
+    it 'raises given both a key and a block' do
+      _{@items.mean(key: :value){|item| item[:value]}}.must_raise ArgumentError
+    end
+  end
+
   # The mixin lists its methods by hand, which is deliberate, since each line
   # adds a method to ::Enumerable and so wants a human to have typed it. This
   # case is the net under that: an operation module added to the library
