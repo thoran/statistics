@@ -67,6 +67,51 @@ class Series
 end
 ```
 
+#### Measuring one value of each item
+
+The library measures numbers, and reading them out of the caller's items is
+left to the caller. The methods which take one set of values (`mean`,
+`median`, `variance`, `standard_deviation`, `skewness`, `kurtosis`,
+`percentile`, `q25`, `q75`, `iqr` and `histogram`) take a block for it, as
+`sum` does, and give the same result as mapping first:
+
+```ruby
+sales = [{price: 1.5, units: 4}, {price: 1.9, units: 2}, {price: 3.0, units: 7}]
+
+sales.mean{|sale| sale[:price]}                      # => 2.1333333333333333
+sales.variance(sample: true){|sale| sale[:units]}    # => 6.333333333333333
+sales.map{|sale| sale[:price]}.mean                  # => 2.1333333333333333
+```
+
+Items which answer a method for the value, as a Struct or Data does, are
+measured with the method's name as the block:
+
+```ruby
+Sale = Data.define(:price, :units)
+sales = [Sale.new(price: 1.5, units: 4), Sale.new(price: 1.9, units: 2), Sale.new(price: 3.0, units: 7)]
+
+sales.mean(&:price)                                  # => 2.1333333333333333
+```
+
+`covariance`, `correlation` and `linear_regression` take two sets of values
+and no block; map the items first. A collection which can hand over one of
+its columns more cheaply than item by item is quicker asked for the column,
+then measured.
+
+A class of one's own which wants a shorthand of its own, such as a key, adds it
+over the mixin's method:
+
+```ruby
+class Sales
+  include Enumerable
+  include Statistics::Enumerable
+
+  def mean(key: nil, &block)
+    key ? super(){|sale| sale[key]} : super(&block)
+  end
+end
+```
+
 ### Histogram
 
 Create a histogram from an array of numeric values:

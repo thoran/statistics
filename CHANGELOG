@@ -1,5 +1,17 @@
 # statistics/CHANGELOG
 
+## 20261206
+
+0.16.0: The Statistics::Enumerable methods which take one set of values take a block, as sum does.
+
+1. ~ Statistics::Enumerable#mean, #median, #variance, #standard_deviation, #skewness, #kurtosis, #percentile, #q25, #q75, #iqr: + a block, as Enumerable#sum takes. Given one, the values are what it gives for each item.
+2. ~ test/Statistics/Enumerable_test.rb: Each method is tested with a block, and with sample: alongside it.
+3. ~ test/statistics-enumerable_test.rb: An Array of hashes is tested as measured through a block.
+4. ~ README.md: + Measuring one value of each item section.
+5. ~ TODO: - key: on Histogram. Reading a value out of each item is left to the caller, which the block already allows.
+6. ~ lib/Statistics/VERSION.rb: /0.15.0/0.16.0/
+
+
 ## 20261204
 
 0.15.0: + Skewness, Kurtosis
