@@ -67,7 +67,7 @@ class Series
 end
 ```
 
-#### Measuring one value of each item
+#### Measuring values read from each item
 
 The library measures numbers, and reading them out of the caller's items is
 left to the caller. The methods which take one set of values (`mean`,
@@ -93,10 +93,20 @@ sales = [Sale.new(price: 1.5, units: 4), Sale.new(price: 1.9, units: 2), Sale.ne
 sales.mean(&:price)                                  # => 2.1333333333333333
 ```
 
-`covariance`, `correlation` and `linear_regression` take two sets of values
-and no block; map the items first. A collection which can hand over one of
-its columns more cheaply than item by item is quicker asked for the column,
-then measured.
+`covariance`, `correlation` and `linear_regression` take two sets of values.
+In place of the other set, they take a block giving x and y for each item:
+
+```ruby
+sales.correlation{|sale| [sale.price, sale.units]}        # => 0.784407511397737
+sales.map(&:price).correlation(sales.map(&:units))       # => 0.784407511397737
+puts sales.linear_regression{|sale| [sale.price, sale.units]}
+# y = 2.5414x - 1.0884 (r² = 0.6153)
+```
+
+Given both the other set and a block, they raise an `ArgumentError`.
+
+A collection which can hand over one of its columns more cheaply than item by
+item is quicker asked for the column, then measured.
 
 A class of one's own which wants a shorthand of its own, such as a key, adds it
 over the mixin's method:

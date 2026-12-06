@@ -8,7 +8,9 @@
 #
 # Each method delegates to the module-function, with self as the values, so
 # that values.mean and Statistics::Mean.of(values) are the same call. Given a
-# block, as sum is, the values are what the block gives for each item.
+# block, as sum is, the values are what the block gives for each item. Those
+# of two sets of values take, in place of the other set, a block giving x and y
+# for each item.
 
 require_relative './Correlation'
 require_relative './Covariance'
@@ -65,20 +67,30 @@ module Statistics
       IQR.of(block ? map(&block) : self)
     end
 
-    def covariance(others, sample: false)
-      Covariance.of(self, others, sample: sample)
+    def covariance(others = nil, sample: false, &block)
+      Covariance.of(*Statistics::Enumerable.xs_and_ys(self, others, &block), sample: sample)
     end
 
-    def correlation(others)
-      Correlation.of(self, others)
+    def correlation(others = nil, &block)
+      Correlation.of(*Statistics::Enumerable.xs_and_ys(self, others, &block))
     end
 
-    def linear_regression(others)
-      LinearRegression.new(self, others)
+    def linear_regression(others = nil, &block)
+      LinearRegression.new(*Statistics::Enumerable.xs_and_ys(self, others, &block))
     end
 
     def histogram(**options, &value_for)
       Histogram.new(self, **options, &value_for)
+    end
+
+    # On the module rather than its instances, so that including the mixin into
+    # Enumerable adds no helper to every collection.
+    def self.xs_and_ys(items, others, &block)
+      raise ArgumentError, 'Values of y and a block must not both be given' if others && block
+      raise ArgumentError, 'Values of y, or a block giving x and y, must be given' unless others || block
+      return [items, others] unless block
+      pairs = items.map(&block)
+      pairs.empty? ? [[], []] : pairs.transpose
     end
   end
 end

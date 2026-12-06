@@ -1,8 +1,21 @@
 # statistics/CHANGELOG
 
+## 20261208
+
+0.16.1: ~ Statistics::Enumerable: Every method takes a block
+
+1. ~ Statistics::Enumerable#covariance, #correlation, #linear_regression: + a block, giving x and y for each item, in place of the other set of values. 0.16.0 left these three without one.
+2. + Statistics::Enumerable.xs_and_ys: The x and y values, from the other set or the block, raising an ArgumentError given both or neither.
+3. ~ test/Statistics/Enumerable_test.rb: Each of the three is tested with a block giving x and y, and as raising given the other set too, or neither.
+4. ~ test/statistics-enumerable_test.rb: An Array of hashes is tested as correlated through a block.
+5. ~ README.md: /Measuring one value of each item/Measuring values read from each item/; + The block giving x and y.
+6. ~ CHANGELOG: 0.16.0's summary line is reworded.
+7. ~ lib/Statistics/VERSION.rb: /0.16.0/0.16.1/
+
+
 ## 20261206
 
-0.16.0: The Statistics::Enumerable methods which take one set of values take a block, as sum does.
+0.16.0: ~ Statistics::Enumerable: Methods of one set of values take a block
 
 1. ~ Statistics::Enumerable#mean, #median, #variance, #standard_deviation, #skewness, #kurtosis, #percentile, #q25, #q75, #iqr: + a block, as Enumerable#sum takes. Given one, the values are what it gives for each item.
 2. ~ test/Statistics/Enumerable_test.rb: Each method is tested with a block, and with sample: alongside it.

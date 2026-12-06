@@ -131,6 +131,31 @@ describe Statistics::Enumerable do
     end
   end
 
+  describe 'given a block giving x and y' do
+    before do
+      @points = @sample.class.new(@values.zip(@others).map{|x, y| {x: x, y: y}})
+    end
+
+    it 'measures the x and y the block gives for each item' do
+      _(@points.covariance{|point| [point[:x], point[:y]]}).must_equal Statistics::Covariance.of(@values, @others)
+      _(@points.covariance(sample: true){|point| [point[:x], point[:y]]}).must_equal Statistics::Covariance.of(@values, @others, sample: true)
+      _(@points.correlation{|point| [point[:x], point[:y]]}).must_equal Statistics::Correlation.of(@values, @others)
+      _(@points.linear_regression{|point| [point[:x], point[:y]]}.slope).must_equal Statistics::LinearRegression.new(@values, @others).slope
+    end
+
+    it 'raises given the values of y too' do
+      _{@points.covariance(@others){|point| [point[:x], point[:y]]}}.must_raise ArgumentError
+      _{@points.correlation(@others){|point| [point[:x], point[:y]]}}.must_raise ArgumentError
+      _{@points.linear_regression(@others){|point| [point[:x], point[:y]]}}.must_raise ArgumentError
+    end
+
+    it 'raises given neither the values of y nor a block' do
+      _{@sample.covariance}.must_raise ArgumentError
+      _{@sample.correlation}.must_raise ArgumentError
+      _{@sample.linear_regression}.must_raise ArgumentError
+    end
+  end
+
   # The mixin lists its methods by hand, which is deliberate, since each line
   # adds a method to ::Enumerable and so wants a human to have typed it. This
   # case is the net under that: an operation module added to the library

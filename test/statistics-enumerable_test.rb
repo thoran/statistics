@@ -41,4 +41,9 @@ describe 'statistics-enumerable' do
     expected = Statistics::Mean.of([1, 2, 6]).to_s
     _(output_of('print [{price: 1}, {price: 2}, {price: 6}].mean{|sale| sale[:price]}')).must_equal expected
   end
+
+  it 'lets two values of each hash be measured together through a block' do
+    expected = Statistics::Correlation.of([1, 2, 6], [7, 5, 1]).to_s
+    _(output_of('print [{price: 1, units: 7}, {price: 2, units: 5}, {price: 6, units: 1}].correlation{|sale| [sale[:price], sale[:units]]}')).must_equal expected
+  end
 end
