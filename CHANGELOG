@@ -2,6 +2,12 @@
 
 ## 20261208
 
+0.16.2: The tests set up with let in place of before and instance variables.
+
+1. ~ test/Statistics/Bin_test.rb, test/Statistics/Enumerable_test.rb, test/Statistics/Histogram_test.rb: + let, - before.
+2. ~ test/Statistics/Histogram_test.rb: /values/fifty_values/ in 'works with every bin width method', where it would shadow let(:values).
+3. ~ lib/Statistics/VERSION.rb: /0.16.1/0.16.2/
+
 0.16.1: ~ Statistics::Enumerable: Every method takes a block
 
 1. ~ Statistics::Enumerable#covariance, #correlation, #linear_regression: + a block, giving x and y for each item, in place of the other set of values. 0.16.0 left these three without one.

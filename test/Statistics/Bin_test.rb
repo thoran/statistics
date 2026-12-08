@@ -198,59 +198,55 @@ describe Statistics::Bin do
   end
 
   describe 'instance methods' do
-    before do
-      @bin = Statistics::Bin.new(1.0...5.0)
-    end
+    let(:bin){Statistics::Bin.new(1.0...5.0)}
 
     it 'starts with count of zero' do
-      _(@bin.count).must_equal 0
+      _(bin.count).must_equal 0
     end
 
     it 'increments count' do
-      @bin.increment
-      @bin.increment
-      _(@bin.count).must_equal 2
+      bin.increment
+      bin.increment
+      _(bin.count).must_equal 2
     end
 
     it 'reports width' do
-      _(@bin.width).must_equal 4.0
+      _(bin.width).must_equal 4.0
     end
 
     it 'is empty when count is zero' do
-      _(@bin.empty?).must_equal true
+      _(bin.empty?).must_equal true
     end
 
     it 'is not empty after increment' do
-      @bin.increment
-      _(@bin.empty?).must_equal false
+      bin.increment
+      _(bin.empty?).must_equal false
     end
 
     it 'counts what is added' do
-      @bin.add(2.0)
-      @bin.add(3.0)
-      _(@bin.count).must_equal 2
+      bin.add(2.0)
+      bin.add(3.0)
+      _(bin.count).must_equal 2
     end
 
     it 'keeps no items by default' do
-      @bin.add(2.0)
-      _(@bin.items).must_be_nil
+      bin.add(2.0)
+      _(bin.items).must_be_nil
     end
   end
 
   describe 'with keep: true' do
-    before do
-      @bin = Statistics::Bin.new(1.0...5.0, keep: true)
-    end
+    let(:bin){Statistics::Bin.new(1.0...5.0, keep: true)}
 
     it 'starts with no items' do
-      _(@bin.items).must_equal []
+      _(bin.items).must_equal []
     end
 
     it 'keeps what is added' do
-      @bin.add(:a)
-      @bin.add(:b)
-      _(@bin.items).must_equal [:a, :b]
-      _(@bin.count).must_equal 2
+      bin.add(:a)
+      bin.add(:b)
+      _(bin.items).must_equal [:a, :b]
+      _(bin.count).must_equal 2
     end
   end
 end
